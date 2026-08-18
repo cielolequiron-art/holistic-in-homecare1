@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user in the system (admin, staff, or regular user)",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "User's email address",
+          "maxLength": 255
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff", "user"],
+          "description": "Role defining user's permissions"
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["email", "name", "role", "createdAt", "updatedAt"]
+    },
+    "Document": {
+      "title": "Document",
+      "description": "Represents a document uploaded by an admin for staff to view",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title of the document",
+          "maxLength": 200
+        },
+        "content": {
+          "type": "string",
+          "description": "Content or description of the document",
+          "maxLength": 5000
+        },
+        "url": {
+          "type": "string",
+          "description": "External URL or storage link to the document",
+          "maxLength": 1000
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "UID of the admin who uploaded it",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["title", "content", "uploadedBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profiles and their roles"
+    },
+    "/documents/{documentId}": {
+      "schema": {
+        "$ref": "#/entities/Document"
+      },
+      "description": "Stores documents uploaded by admins for staff to view"
+    }
+  }
+}

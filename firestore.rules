@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isSuperAdmin() {
+      return isSignedIn() && request.auth.token.email == 'cielolequiron@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function isStaff() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'name', 'role', 'createdAt', 'updatedAt']) &&
+             data.email is string && data.email.size() <= 255 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.role is string && data.role in ['admin', 'staff', 'user'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidDocument(data) {
+      return data.keys().hasAll(['title', 'content', 'uploadedBy', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() <= 200 &&
+             data.content is string && data.content.size() <= 5000 &&
+             (!('url' in data) || (data.url is string && data.url.size() <= 1000)) &&
+             (!('sharedWithStaff' in data) || data.sharedWithStaff is bool) &&
+             data.uploadedBy is string && data.uploadedBy.size() <= 128 && data.uploadedBy == request.auth.uid &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && (isAdmin() || isStaff());
+      
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && isValidUser(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time && (isAdmin() || incoming().role == 'user');
+      allow update: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) && incoming().updatedAt == request.time && incoming().createdAt == existing().createdAt && (isAdmin() || (request.auth.uid == userId && incoming().role == existing().role));
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /documents/{documentId} {
+      allow get: if isSignedIn() && isValidId(documentId) && (isAdmin() || (isStaff() && resource.data.sharedWithStaff == true));
+      allow list: if isSignedIn() && (isAdmin() || (isStaff() && resource.data.sharedWithStaff == true));
+
+      allow create: if isAdmin() && isValidId(documentId) && isValidDocument(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(documentId) && isValidDocument(incoming()) && incoming().updatedAt == request.time && incoming().createdAt == existing().createdAt && (incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'url', 'sharedWithStaff', 'updatedAt']));
+      allow delete: if isAdmin() && isValidId(documentId);
+    }
+  }
+}

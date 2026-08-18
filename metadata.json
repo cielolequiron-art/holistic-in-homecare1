@@ -1,0 +1,8 @@
+{
+  "name": "Holistic In-Home Care 1",
+  "description": "Modern AI-powered in-home care platform for South Australia offering AI booking consultation, automated visit scheduling, and personalized care plan generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #FAF5ED;
+    color: #133224;
+  }
+  
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.15;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3.25rem);
+    line-height: 1.25;
+  }
+
+  h3, h4, .font-serif {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+/* Custom Forest Green & Warm Cream Vibe */
+.bg-warm-cream {
+  background-color: #FAF5ED;
+}
+
+.bg-warm-card {
+  background-color: #FAF5ED;
+}
+
+.border-warm-subtle {
+  border-color: #E6E0D5;
+}
+
+.text-forest {
+  color: #133224;
+}
+
+.bg-forest {
+  background-color: #133224;
+}
+
+.btn-forest {
+  background-color: #133224;
+  color: #FFFFFF;
+}
+.btn-forest:hover {
+  background-color: #1B3B2B;
+}
+
+.btn-sage {
+  background-color: #3A6B52;
+  color: #FFFFFF;
+}
+.btn-sage:hover {
+  background-color: #2F5742;
+}
+
+/* Glassmorphism Styles */
+.glassmorphism, .glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 20px 25px -5px rgba(12, 30, 48, 0.08), 0 8px 10px -6px rgba(12, 30, 48, 0.05);
+}
+
+.glassmorphism:hover, .glass-card:hover {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 25px 30px -5px rgba(12, 30, 48, 0.12), 0 10px 12px -6px rgba(12, 30, 48, 0.08);
+}
+
+/* Slow, imperceptible float animations for glassmorphism hero cards */
+@keyframes float-slow-1 {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes float-slow-2 {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes float-slow-3 {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.animate-float-1 {
+  animation: float-slow-1 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-2 {
+  animation: float-slow-2 7.6s ease-in-out infinite 0.9s;
+  will-change: transform;
+}
+
+.animate-float-3 {
+  animation: float-slow-3 7.1s ease-in-out infinite 1.7s;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-1,
+  .animate-float-2,
+  .animate-float-3 {
+    animation: none !important;
+    transform: none !important;
+  }
+}
